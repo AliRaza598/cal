@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang='en'>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<meta name='apple-mobile-web-app-capable' content='yes'>
+<link rel='manifest' href='manifest.json'>
+<link rel='apple-touch-icon' href='icon.png'>
+<title>Fuel Calculator</title>
+<script src='https://cdn.jsdelivr.net/npm/chart.js'></script>
+<style>
+body{font-family:Arial;background:#f5f7fa;padding:20px;}
+.container{background:white;padding:20px;border-radius:10px;max-width:450px;margin:auto;}
+input{width:100%;padding:10px;margin-top:8px;border:1px solid #ccc;border-radius:8px;}
+button{padding:12px;border:none;border-radius:8px;margin-top:10px;cursor:pointer;}
+.calculate{background:#007acc;color:white;}
+.reset{background:#ccc;}
+</style>
+</head>
+<body>
+<div class='container'>
+<h2>Fuel Efficiency Calculator</h2>
+<label>Petrol price per liter</label>
+<input id='price' type='number' step='0.01'>
+<label>Kilometers driven</label>
+<input id='km' type='number' step='0.01'>
+<label>Liters used</label>
+<input id='liters' type='number' step='0.01'>
+<button class='calculate' onclick='calculate()'>Calculate</button>
+<button class='reset' onclick='resetForm()'>Reset</button>
+<div id='output' style='margin-top:20px;'></div>
+<canvas id='chart' height='200'></canvas>
+</div>
+<script>
+let chart=null;
+function calculate(){
+ let price=parseFloat(price_input.value);
+ let km=parseFloat(km_input.value);
+ let liters=parseFloat(liters_input.value);
+ if(isNaN(price)||isNaN(km)||isNaN(liters)||liters===0){output.innerHTML='Invalid input';return;}
+ let kpl=km/liters;
+ let cpk=price/kpl;
+ let kpe=1/cpk;
+ output.innerHTML=`Km/L: ${kpl.toFixed(2)}<br>Cost/km: ${cpk.toFixed(2)}<br>Km per €: ${kpe.toFixed(2)}`;
+ draw(cpk);
+}
+function draw(cpk){
+ let ctx=document.getElementById('chart').getContext('2d');
+ let dist=[0,5,10,15,20,25,30,35,40,45,50];
+ let cost=dist.map(d=>d*cpk);
+ if(chart)chart.destroy();
+ chart=new Chart(ctx,{type:'line',data:{labels:dist,datasets:[{label:'Cost vs Distance',data:cost,borderColor:'#007acc'}]}});
+}
+function resetForm(){price_input.value='';km_input.value='';liters_input.value='';output.innerHTML='';if(chart)chart.destroy();}
+</script>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('service-worker.js');}
+</script>
+</body>
+</html>
